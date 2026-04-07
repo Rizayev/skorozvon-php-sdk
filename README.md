@@ -80,6 +80,45 @@ $response = $client->reports()->callsTotal(
 - `reports()` - calls_total, managers_employment, export records, generic run
 - `webhooks()` - parse, validate, idempotency dedup support
 
+## Strict Typed Layer
+
+Use `$client->strict()` for validated typed responses across all API domains.
+
+```php
+<?php
+
+use Skorozvon\ApiClient;
+use Skorozvon\Auth\OAuthCredentials;
+use Skorozvon\DTO\Query\LeadsListQuery;
+
+$client = ApiClient::withOAuth(
+    new OAuthCredentials(
+        username: getenv('SKOROZVON_USERNAME') ?: '',
+        apiKey: getenv('SKOROZVON_API_KEY') ?: '',
+        clientId: getenv('SKOROZVON_CLIENT_ID') ?: '',
+        clientSecret: getenv('SKOROZVON_CLIENT_SECRET') ?: '',
+    )
+);
+
+$strictLeads = $client->strict()->leads()->list(new LeadsListQuery(page: 1, length: 20));
+foreach ($strictLeads->items as $lead) {
+    // $lead is Skorozvon\Strict\Type\Lead
+}
+```
+
+Strict layer modules:
+- `strict()->account()`
+- `strict()->users()`
+- `strict()->userGroups()`
+- `strict()->leads()`
+- `strict()->calls()`
+- `strict()->customFields()`
+- `strict()->scenarios()`
+- `strict()->scenarioResults()`
+- `strict()->callProjects()`
+- `strict()->reports()`
+- `strict()->webhooks()`
+
 ## API Coverage (SkorozvonAPI.pdf)
 
 REST v2 endpoints covered:

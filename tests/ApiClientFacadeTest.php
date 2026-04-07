@@ -42,6 +42,7 @@ final class ApiClientFacadeTest extends TestCase
         self::assertNotNull($client->callProjects());
         self::assertNotNull($client->reports());
         self::assertNotNull($client->webhooks());
+        self::assertNotNull($client->strict());
 
         self::assertSame('t', $client->auth()->accessToken());
 

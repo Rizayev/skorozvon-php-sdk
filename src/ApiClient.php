@@ -27,6 +27,18 @@ use Skorozvon\Module\ScenariosApi;
 use Skorozvon\Module\UserGroupsApi;
 use Skorozvon\Module\UsersApi;
 use Skorozvon\Module\WebhooksApi;
+use Skorozvon\Strict\Module\AccountStrictApi;
+use Skorozvon\Strict\Module\CallProjectsStrictApi;
+use Skorozvon\Strict\Module\CallsStrictApi;
+use Skorozvon\Strict\Module\CustomFieldsStrictApi;
+use Skorozvon\Strict\Module\LeadsStrictApi;
+use Skorozvon\Strict\Module\ReportsStrictApi;
+use Skorozvon\Strict\Module\ScenarioResultsStrictApi;
+use Skorozvon\Strict\Module\ScenariosStrictApi;
+use Skorozvon\Strict\Module\UserGroupsStrictApi;
+use Skorozvon\Strict\Module\UsersStrictApi;
+use Skorozvon\Strict\Module\WebhooksStrictApi;
+use Skorozvon\Strict\StrictFacade;
 
 final class ApiClient
 {
@@ -46,6 +58,7 @@ final class ApiClient
     private ?CallProjectsApi $callProjectsApi = null;
     private ?ReportsApi $reportsApi = null;
     private ?WebhooksApi $webhooksApi = null;
+    private ?StrictFacade $strictFacade = null;
 
     public function __construct(
         ?OAuthCredentials $oauthCredentials = null,
@@ -186,6 +199,27 @@ final class ApiClient
         }
 
         return $this->webhooksApi;
+    }
+
+    public function strict(): StrictFacade
+    {
+        if ($this->strictFacade === null) {
+            $this->strictFacade = new StrictFacade(
+                account: new AccountStrictApi($this->account()),
+                users: new UsersStrictApi($this->users()),
+                userGroups: new UserGroupsStrictApi($this->userGroups()),
+                leads: new LeadsStrictApi($this->leads()),
+                calls: new CallsStrictApi($this->calls()),
+                customFields: new CustomFieldsStrictApi($this->customFields()),
+                scenarios: new ScenariosStrictApi($this->scenarios()),
+                scenarioResults: new ScenarioResultsStrictApi($this->scenarioResults()),
+                callProjects: new CallProjectsStrictApi($this->callProjects()),
+                reports: new ReportsStrictApi($this->reports()),
+                webhooks: new WebhooksStrictApi($this->webhooks()),
+            );
+        }
+
+        return $this->strictFacade;
     }
 
     public static function withOAuth(
