@@ -1,5 +1,10 @@
 # Skorozvon API Client (PHP)
 
+[![CI](https://github.com/Rizayev/skorozvon-php-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/Rizayev/skorozvon-php-sdk/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/Rizayev/skorozvon-php-sdk?label=release)](https://github.com/Rizayev/skorozvon-php-sdk/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![PHP >= 8.1](https://img.shields.io/badge/php-%3E%3D8.1-777BB4.svg)](https://www.php.net/)
+
 PHP client for Skorozvon API v2 with full coverage of REST resources, reports, and webhook toolkit.
 
 ## Installation
@@ -16,7 +21,6 @@ composer require skorozvon/php-sdk
 use Skorozvon\ApiClient;
 use Skorozvon\Auth\OAuthCredentials;
 use Skorozvon\DTO\Query\LeadsListQuery;
-use Skorozvon\DTO\Request\LeadCreateRequest;
 
 $username = getenv('SKOROZVON_USERNAME') ?: '';
 $apiKey = getenv('SKOROZVON_API_KEY') ?: '';
@@ -33,16 +37,52 @@ $client = ApiClient::withOAuth(
 );
 
 $leads = $client->leads()->list(new LeadsListQuery(page: 1, length: 20));
-$created = $client->leads()->create(
-    LeadCreateRequest::fromArray([
-        'name' => 'Test Lead',
-        'phones' => ['+79000000000'],
-    ])
-);
 $calls = $client->calls()->list();
 
-var_dump($leads->status, $created->status, $calls->status);
+var_dump($leads->status, $calls->status);
 ```
+
+## Quality Status
+
+- CI runs tests and static analysis on each push/PR.
+- Local quality gate:
+
+```bash
+composer check
+```
+
+- Current project checks:
+  - PHPUnit: passing
+  - PHPStan: no errors
+
+## Safe Live Testing
+
+Use only test/disposable data and keep writes disabled by default.
+
+Read-only smoke check:
+
+```bash
+SKOROZVON_USERNAME='...' \
+SKOROZVON_API_KEY='...' \
+SKOROZVON_CLIENT_ID='...' \
+SKOROZVON_CLIENT_SECRET='...' \
+php -r '
+require "vendor/autoload.php";
+use Skorozvon\ApiClient;
+use Skorozvon\Auth\OAuthCredentials;
+$client = ApiClient::withOAuth(new OAuthCredentials(
+    getenv("SKOROZVON_USERNAME") ?: "",
+    getenv("SKOROZVON_API_KEY") ?: "",
+    getenv("SKOROZVON_CLIENT_ID") ?: "",
+    getenv("SKOROZVON_CLIENT_SECRET") ?: ""
+));
+$users = $client->users()->list();
+$leads = $client->leads()->list();
+echo "users={$users->status}, leads={$leads->status}\n";
+'
+```
+
+If you run write-tests (create/update), always delete created entities in the same run.
 
 ## Quick Start (Reports API Key)
 
